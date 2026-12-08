@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản Thành viên &amp; Tích điểm – Rượu Cô Đào Demo TMĐT</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <script>if(localStorage.getItem('dark-theme')==='enabled')document.documentElement.classList.add('dark-mode');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/demo-suite.css">
+</head>
+<body>
+  <main class="section">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+        <div>
+          <span class="sec-label">Phân hệ 01 • Tài khoản sàn TMĐT</span>
+          <h1 style="margin-bottom:0.35rem">Tài khoản Thành viên &amp; Lịch sử đơn hàng</h1>
+          <p class="lead" style="margin-bottom:0;max-width:680px">Khách hàng tự tạo tài khoản, tích điểm theo đơn hàng, đổi voucher, theo dõi vận đơn GHN/GHTK/VTP và tải hóa đơn VAT tự động.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="san-pham.html" class="btn btn-sm">🛒 Tiếp tục mua sắm</a>
+          <a href="admin.html#orders" class="btn btn-outline btn-sm">⚙️ Xem phía Quản trị Admin</a>
+        </div>
+      </div>
+
+      <div id="accountPortalRoot"></div>
+    </div>
+  </main>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/demo-store.js" defer></script>
+  <script src="js/storefront-ecommerce.js" defer></script>
+  <script src="js/account-page.js" defer></script>
+</body>
+</html>
