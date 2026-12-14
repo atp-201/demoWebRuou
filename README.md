@@ -1,38 +1,26 @@
-# Rượu Cô Đào – Demo Hệ Thống TMĐT, Kho Vận, WooCommerce & Big Data (`demoWebRuou`)
+# Rượu Cô Đào – Bản Quản Lý Gọn Nhẹ Cho 2 Vợ Chồng (`demoWebRuou`)
 
-Bản demo tương tác đầy đủ xây dựng trên giao diện gốc của **Rượu Cô Đào** (`ruou-co-dao`), minh họa trực quan 4 nhóm tính năng nâng cao của website thương mại điện tử & máy chủ doanh nghiệp:
+Bản demo tinh gọn xây dựng trên giao diện gốc của **Rượu Cô Đào**, tối ưu đúng theo nhu cầu quản lý thực tế của **2 vợ chồng chủ cơ sở** — bỏ toàn bộ các mục rườm rà không cần thiết.
 
 - **Xem trực tuyến (GitHub Pages):** https://atp-201.github.io/demoWebRuou/
-- **Trung tâm Quản trị (Admin Suite):** `admin.html`
-- **Cổng Khách hàng & Tích điểm:** `tai-khoan.html`
+- **Trang Quản lý riêng tư (2 Vợ Chồng):** `admin.html` *(tài khoản demo: `chong` hoặc `vo`, mã PIN: `1234`)*
 
-## 4 Phân hệ Demo tương tác thật
+## 4 Tính năng cốt lõi
 
-1. **Quản trị bán hàng như sàn TMĐT (`index.html`, `san-pham.html`, `tai-khoan.html`, `admin.html#orders`)**
-   - Khách hàng tự tạo tài khoản mới / đăng nhập / chuyển nhanh tài khoản mẫu (Đồng, Vàng, Kim Cương).
-   - Tích điểm thành viên tự động, đổi điểm thành mã giảm giá, trừ điểm trực tiếp khi thanh toán.
-   - Xem lịch sử đơn hàng & theo dõi trạng thái vận đơn.
-   - Thanh toán **VietQR Tự động** kèm nút **Giả lập Webhook Ngân hàng báo có** (log JSON payload, tự duyệt đơn, tự trừ kho, tự cộng điểm).
-   - **Xuất Hóa đơn điện tử VAT** tự động ký số (`1C26TCD`), hỗ trợ xem và in / lưu PDF trực tiếp.
+1. **🔐 Bảo mật thông tin khách hàng (chỉ 2 vợ chồng truy cập)**
+   - Khóa đăng nhập riêng cho **Anh (Chồng)** và **Chị Đào (Vợ)**.
+   - Mặc định **che số điện thoại & địa chỉ chi tiết** (`0918 *** 789`) chống nhìn trộm khi mở máy trước mặt người khác, bấm 👁️ để xem và gọi điện / nhắn Zalo trực tiếp.
+   - Ghi nhận **Nhật ký truy cập & thao tác** của 2 vợ chồng.
 
-2. **Tích hợp vận chuyển & quản lý kho cho nhiều nhân viên (`admin.html#shipping`, `admin.html#staff`)**
-   - Tự động tính cước & đẩy đơn sang **GHN / GHTK / Viettel Post**, sinh mã vận đơn và xem API response.
-   - **In mã vận đơn hàng loạt khổ A6** (mã vạch + mã QR + thông tin COD).
-   - **Quản lý tồn kho đa quy cách** (Chai 1L / Can 30L), cảnh báo sắp hết hàng, nhập/xuất kho và sổ nhật ký kho (Stock Ledger).
-   - **Phân quyền nhiều nhân viên (RBAC)** và **Cổng Cộng tác viên (CTV)**: chuyển vai trò trực tiếp (Chủ shop Admin / Thủ kho / CSKH / Cộng tác viên 12%) kèm link giới thiệu `?ref=CTV-LAN` và ma trận phân quyền.
+2. **📋 Quản lý đơn hàng & trạng thái thanh toán (`admin.html#orders`)**
+   - Biết ngay đơn nào mới, khách **Đã thanh toán (VietQR)** hay **Chưa trả / COD**.
+   - Xác nhận thanh toán 1 chạm hoặc test tự động báo tiền về qua VietQR.
+   - Ghi nhanh đơn hàng khi khách gọi điện thoại / nhắn Zalo và in phiếu bán hàng.
 
-3. **Giao diện WordPress / WooCommerce kéo-thả không đụng mã nguồn (`admin.html#cms`)**
-   - Quản lý hàng trăm sản phẩm (có nút **Nạp nhanh 150 sản phẩm mẫu**), thêm/xóa sản phẩm mới và đồng bộ tức thì sang `san-pham.html`.
-   - **Trình dựng bài viết kéo-thả (Drag & Drop Block Builder)** kiểu Elementor/Gutenberg: kéo thả block Tiêu đề, Đoạn văn, Ảnh, Khuyến mãi, Thẻ sản phẩm, Nút CTA; xuất bản trực tiếp ra trang `cam-nang.html`.
+3. **📊 Thống kê tự động theo Tháng / Quý / Năm (`admin.html#stats`)**
+   - Chuyển đổi trực tiếp giữa **Theo Tháng (T1–T12)**, **Theo Quý (Q1–Q4)** và **Theo Năm (2025–2026)**.
+   - Biểu đồ cột doanh thu, tách rõ tiền **Thực thu** vs **Chờ thu/COD**, phân tích sản lượng lít bán ra theo từng loại **30° / 40° / 50°** và xuất báo cáo Excel (CSV).
 
-4. **Lưu dữ liệu lớn & xử lý nặng phía máy chủ (`admin.html#bigdata`)**
-   - **CSDL 50.000 khách hàng** chạy Virtual Scrolling 60fps, tìm kiếm & lọc tốc độ mili-giây, xuất file CSV thực tế.
-   - **Kho Media Cloud (S3/R2)** hỗ trợ tải lên ảnh & video thật từ máy tính (hoặc từ form đánh giá của khách hàng).
-   - **Worker Queue & AI Server**: AI viết mô tả sản phẩm SEO & đẩy sang WooCommerce, xử lý ảnh đóng dấu Watermark + nén WebP thực tế trên Canvas, và chuyển đổi/xuất báo cáo 50.000 dòng theo lô.
-
-## Chạy thử cục bộ
-
-```bash
-python -m http.server 8080
-```
-Sau đó mở `http://localhost:8080/` trong trình duyệt.
+4. **🚚 Chuyển giao hàng tự động sang GHN / GHTK / Viettel Post (`admin.html#shipping`)**
+   - Bấm 1 nút đẩy đơn sang hãng vận chuyển để shipper tự tới xã Bảo Lâm 5 lấy hàng (đỡ phải tự liên hệ từng bên).
+   - In phiếu dán thùng khổ A6 hàng loạt có mã vạch, QR và tiền thu hộ COD.
