@@ -9,7 +9,7 @@ Bản demo tinh gọn xây dựng trên giao diện gốc của **Rượu Cô Đ
 
 1. **Giao diện Khách hàng (`index.html`, `san-pham.html`)**
    - Giữ nguyên giao diện Rượu Cô Đào gốc, bổ sung giỏ hàng gọn nhẹ & thanh toán VietQR / COD (không bắt khách tạo tài khoản).
-   - **🔍 Tra cứu đơn hàng bảo mật**: khách nhập chính xác **Mã đơn hàng** (vd `RCD26121401`, `RCD26121103`) để xem trạng thái thanh toán và hành trình shipper GHN / GHTK / Viettel Post; ẩn thông tin cá nhân và không xem được đơn của người khác.
+   - **🔍 Tra cứu đơn hàng bảo mật 2 lớp**: mã đơn sinh ngẫu nhiên chống đoán mò (`RCD-7K9M-2P4X`), bắt buộc nhập khớp **cả Mã đơn hàng + Số điện thoại đặt hàng**, tự động tạm khóa sau 5 lần nhập sai và che thông tin cá nhân khi hiển thị.
 
 2. **Trang Quản trị riêng tư (`admin.html` — Admin 1 & Admin 2)**
    - **🔐 Khóa bảo mật & Che thông tin khách**: chỉ 2 tài khoản `Admin 1` và `Admin 2`, mặc định che SĐT/địa chỉ chống nhìn trộm, lưu nhật ký truy cập.

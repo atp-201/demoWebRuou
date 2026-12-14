@@ -148,22 +148,33 @@
     badge.style.display = count > 0 ? "inline-flex" : "none";
   }
 
-  // ---- PRIVATE EXACT-MATCH ORDER LOOKUP RENDERER ----
-  function renderLookupResultHTML(code) {
-    const clean = String(code || "").trim();
-    if (!clean) return "";
+  // ---- 2-FACTOR PRIVATE ORDER LOOKUP (MÃ ĐƠN + SĐT + CHẶN DÒ TỰ ĐỘNG) ----
+  function renderLookupResultHTML(code, phone) {
+    const cleanCode = String(code || "").trim();
+    const cleanPhone = String(phone || "").trim();
+    if (!cleanCode || !cleanPhone) return "";
 
-    const info = Store.lookupOrderByCode(clean);
-    if (!info) {
+    const res = Store.lookupOrderByCodeAndPhone(cleanCode, cleanPhone);
+    if (!res.ok) {
+      if (res.locked) {
+        return `
+          <div class="lookup-result-box" style="border-color:#dc2626;background:#fef2f2;color:#991b1b;text-align:center">
+            <div style="font-size:1.5rem;margin-bottom:4px">🔒</div>
+            <strong>Tạm khóa tra cứu do nhập sai quá 5 lần!</strong>
+            <div class="small" style="margin-top:4px">Chống dò mò đơn hàng tự động — vui lòng thử lại sau <strong>${res.remainSec} giây</strong> (khi chạy server thật sẽ khóa 10 phút).</div>
+          </div>
+        `;
+      }
       return `
         <div class="lookup-result-box" style="border-color:#fca5a5;text-align:center">
-          <div style="font-size:1.5rem;margin-bottom:4px">🔎</div>
-          <strong>Không tìm thấy mã đơn "${Store.escapeHTML(clean.toUpperCase())}"</strong>
-          <div class="small muted" style="margin-top:4px">Vì lý do bảo mật, hệ thống chỉ hiển thị khi bạn nhập chính xác toàn bộ mã đơn hàng của mình (ví dụ: <code>RCD26121401</code>).</div>
+          <div style="font-size:1.45rem;margin-bottom:4px">🛡️</div>
+          <strong>Không khớp Mã đơn hàng và Số điện thoại đặt hàng</strong>
+          <div class="small muted" style="margin-top:4px">Để bảo mật, bạn phải nhập chính xác <strong>cả Mã đơn</strong> và <strong>đúng Số điện thoại</strong> của người đặt (còn <strong>${res.attemptsLeft} lần thử</strong> trước khi tạm khóa).</div>
         </div>
       `;
     }
 
+    const info = res.order;
     const isPaid = info.paymentStatus === "paid";
     const shipStep = info.shippingStatus; // awaiting_push | pushed | in_transit | delivered
 
@@ -242,17 +253,20 @@
     `;
   }
 
-  function bindLookupWidget(rootEl, initialCode = "") {
+  function bindLookupWidget(rootEl, initialCode = "", initialPhone = "") {
     if (!rootEl) return;
     const form = rootEl.querySelector("[data-lookup-form]");
-    const input = rootEl.querySelector("[data-lookup-input]");
+    const codeInput = rootEl.querySelector("[data-lookup-code]");
+    const phoneInput = rootEl.querySelector("[data-lookup-phone]");
     const resultEl = rootEl.querySelector("[data-lookup-result]");
-    if (!form || !input || !resultEl) return;
+    if (!form || !codeInput || !phoneInput || !resultEl) return;
 
-    const doSearch = (val) => {
-      const code = (val !== undefined ? val : input.value).trim().toUpperCase();
-      input.value = code;
-      resultEl.innerHTML = renderLookupResultHTML(code);
+    const doSearch = (cVal, pVal) => {
+      const code = (cVal !== undefined ? cVal : codeInput.value).trim().toUpperCase();
+      const phone = (pVal !== undefined ? pVal : phoneInput.value).trim();
+      codeInput.value = code;
+      phoneInput.value = phone;
+      resultEl.innerHTML = renderLookupResultHTML(code, phone);
       resultEl.querySelectorAll("[data-lookup-open-qr]").forEach(b => {
         b.addEventListener("click", () => {
           closeOverlay("rcdLookupOverlay");
@@ -266,30 +280,31 @@
       doSearch();
     });
     rootEl.querySelectorAll("[data-sample-code]").forEach(chip => {
-      chip.addEventListener("click", () => doSearch(chip.dataset.sampleCode));
+      chip.addEventListener("click", () => doSearch(chip.dataset.sampleCode, chip.dataset.samplePhone));
     });
 
-    if (initialCode) doSearch(initialCode);
+    if (initialCode && initialPhone) doSearch(initialCode, initialPhone);
   }
 
-  function openLookupModal(initialCode = "") {
+  function openLookupModal(initialCode = "", initialPhone = "") {
     const body = document.getElementById("rcdLookupModalBody");
     if (!body) return;
     body.innerHTML = `
-      <p class="small muted" style="margin:0">Nhập đúng <strong>Mã đơn hàng</strong> của bạn để kiểm tra trạng thái thanh toán và hành trình shipper GHN / GHTK / Viettel Post. Thông tin cá nhân luôn được che bảo mật và hoàn toàn không xem được đơn của người khác.</p>
+      <p class="small muted" style="margin:0">Bảo mật 2 lớp: nhập đúng <strong>Mã đơn hàng ngẫu nhiên</strong> + <strong>Số điện thoại đặt hàng</strong> để xem trạng thái thanh toán &amp; hành trình shipper. Nhập sai quá 5 lần sẽ tự động tạm khóa chống dò mò.</p>
       <form data-lookup-form class="lookup-form-row">
-        <input data-lookup-input class="form-control" placeholder="Nhập mã đơn hàng (VD: RCD26121401)" required>
+        <input data-lookup-code class="form-control" placeholder="Mã đơn (VD: RCD-7K9M-2P4X)" required>
+        <input data-lookup-phone class="form-control" type="tel" placeholder="SĐT đặt hàng (VD: 0918456789)" style="font-family:inherit;letter-spacing:0;text-transform:none" required>
         <button type="submit" class="btn btn-sm">🔍 Tra cứu</button>
       </form>
       <div class="lookup-hints">
-        <span>Mã mẫu dùng thử:</span>
-        <button type="button" class="btn-xs" data-sample-code="RCD26121401">RCD26121401 (Chờ CK)</button>
-        <button type="button" class="btn-xs" data-sample-code="RCD26121103">RCD26121103 (GHTK đang giao)</button>
-        <button type="button" class="btn-xs" data-sample-code="RCD26120604">RCD26120604 (Đã giao)</button>
+        <span>Thử nhanh (tự điền Mã + SĐT):</span>
+        <button type="button" class="btn-xs" data-sample-code="RCD-7K9M-2P4X" data-sample-phone="0918456789">RCD-7K9M-2P4X (Chờ CK)</button>
+        <button type="button" class="btn-xs" data-sample-code="RCD-6C2V-5R8Q" data-sample-phone="0909341228">RCD-6C2V-5R8Q (GHTK đang giao)</button>
+        <button type="button" class="btn-xs" data-sample-code="RCD-9M3P-4B7K" data-sample-phone="0903777119">RCD-9M3P-4B7K (Đã giao)</button>
       </div>
       <div data-lookup-result></div>
     `;
-    bindLookupWidget(body, initialCode);
+    bindLookupWidget(body, initialCode, initialPhone);
     openOverlay("rcdLookupOverlay");
   }
 
@@ -541,7 +556,7 @@
       });
       document.getElementById("trackThisOrderBtn")?.addEventListener("click", () => {
         closeOverlay("rcdCheckoutOverlay");
-        openLookupModal(order.id);
+        openLookupModal(order.id, order.phone);
       });
       document.getElementById("openReceiptNowBtn")?.addEventListener("click", () => openReceiptModal(order.id));
     };
@@ -676,23 +691,24 @@
         <div class="lookup-card">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem">
             <div>
-              <span class="sec-label" style="margin-bottom:0.2rem">Kiểm tra đơn đã đặt</span>
+              <span class="sec-label" style="margin-bottom:0.2rem">Bảo mật 2 lớp • Chống đoán mò đơn</span>
               <h2 style="margin:0;font-size:1.35rem">🔍 Tra cứu đơn hàng của bạn</h2>
-              <p class="small muted" style="margin:0.25rem 0 0">Nhập chính xác <strong>Mã đơn hàng</strong> để xem đã thanh toán chưa và shipper GHN / GHTK / Viettel Post đang giao tới đâu (bảo mật tuyệt đối, không xem được đơn của người khác).</p>
+              <p class="small muted" style="margin:0.25rem 0 0">Nhập khớp cả <strong>Mã đơn ngẫu nhiên</strong> và <strong>Số điện thoại đặt hàng</strong> để xem đã thanh toán chưa &amp; shipper GHN / GHTK / Viettel Post đang giao tới đâu (nhập sai quá 5 lần sẽ tự động tạm khóa).</p>
             </div>
             <button type="button" id="homeQuickOrderBtn" class="btn-xs primary">🛒 Đặt mua nhanh</button>
           </div>
 
           <form data-lookup-form class="lookup-form-row">
-            <input data-lookup-input class="form-control" placeholder="Nhập mã đơn hàng của bạn (VD: RCD26121401)" required>
+            <input data-lookup-code class="form-control" placeholder="Mã đơn (VD: RCD-7K9M-2P4X)" required>
+            <input data-lookup-phone class="form-control" type="tel" placeholder="Số điện thoại đặt hàng (VD: 0918456789)" style="font-family:inherit;letter-spacing:0;text-transform:none" required>
             <button type="submit" class="btn btn-sm">🔍 Kiểm tra đơn</button>
           </form>
 
           <div class="lookup-hints">
-            <span>Thử nhanh với mã mẫu:</span>
-            <button type="button" class="btn-xs" data-sample-code="RCD26121401">RCD26121401 (Chờ chuyển khoản)</button>
-            <button type="button" class="btn-xs" data-sample-code="RCD26121103">RCD26121103 (GHTK đang giao)</button>
-            <button type="button" class="btn-xs" data-sample-code="RCD26120604">RCD26120604 (GHN đã giao)</button>
+            <span>Thử nhanh (Mã + SĐT mẫu):</span>
+            <button type="button" class="btn-xs" data-sample-code="RCD-7K9M-2P4X" data-sample-phone="0918456789">RCD-7K9M-2P4X (Chờ CK)</button>
+            <button type="button" class="btn-xs" data-sample-code="RCD-6C2V-5R8Q" data-sample-phone="0909341228">RCD-6C2V-5R8Q (GHTK đang giao)</button>
+            <button type="button" class="btn-xs" data-sample-code="RCD-9M3P-4B7K" data-sample-phone="0903777119">RCD-9M3P-4B7K (GHN đã giao)</button>
           </div>
 
           <div data-lookup-result></div>

@@ -7,7 +7,17 @@
 (function (window) {
   "use strict";
 
-  const STORAGE_KEY = "rcd_admin2_v2";
+  const STORAGE_KEY = "rcd_admin2_v3";
+
+  const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function generateSecureOrderId() {
+    const pick = (n) => {
+      let s = "";
+      for (let i = 0; i < n; i++) s += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      return s;
+    };
+    return `RCD-${pick(4)}-${pick(4)}`;
+  }
 
   const OWNERS = {
     admin1: {
@@ -101,12 +111,12 @@
   function buildSeedOrders() {
     // Realistic family-business orders across 2025 & 2026 so Monthly / Quarterly / Yearly charts are meaningful!
     const raw = [
-      // --- Tháng 12/2026 (hiện tại - có đơn chờ thanh toán & chưa đẩy ship để test ngay!) ---
-      { id: "RCD26121401", y: 2026, m: 12, d: 14, h: 9, cust: "Nguyễn Minh Tuấn", phone: "0918456789", addr: "128 Trần Phú, TP. Bảo Lộc, Lâm Đồng", pid: "rcd-50", pack: "Chai 1 lít", qty: 10, pay: "vietqr", paid: false, carrier: "GHN", track: "", ship: "awaiting_push", note: "Giao giờ hành chính, đóng thùng xốp kỹ" },
-      { id: "RCD26121302", y: 2026, m: 12, d: 13, h: 15, cust: "Trần Thu Hà (Quán Ăn Phố Núi)", phone: "0987222888", addr: "45 Nguyễn Công Trứ, TP. Đà Lạt, Lâm Đồng", pid: "rcd-50", pack: "Can 30 lít", qty: 2, pay: "vietqr", paid: true, carrier: "VTP", track: "", ship: "awaiting_push", note: "Khách sỉ quen, hẹn lấy buổi sáng" },
-      { id: "RCD26121103", y: 2026, m: 12, d: 11, h: 11, cust: "Phạm Quốc Bảo", phone: "0909341228", addr: "22 Lê Hồng Phong, Quận 5, TP. Hồ Chí Minh", pid: "rcd-40", pack: "Chai 1 lít", qty: 15, pay: "cod", paid: false, carrier: "GHTK", track: "S2198.LD.49102", ship: "in_transit", note: "Gọi trước 15 phút khi giao" },
-      { id: "RCD26120604", y: 2026, m: 12, d: 6, h: 16, cust: "Lê Hoàng Nam", phone: "0903777119", addr: "Thôn 3, Xã Bảo Lâm 5, Lâm Đồng", pid: "rcd-30", pack: "Can 30 lít", qty: 1, pay: "vietqr", paid: true, carrier: "GHN", track: "GHN-BL5-772910", ship: "delivered", note: "" },
-      { id: "RCD26120205", y: 2026, m: 12, d: 2, h: 10, cust: "Võ Thị Kim Oanh", phone: "0934618205", addr: "78 Hùng Vương, Di Linh, Lâm Đồng", pid: "rcd-50", pack: "Chai 1 lít", qty: 12, pay: "vietqr", paid: true, carrier: "GHTK", track: "S2198.LD.44811", ship: "delivered", note: "Ngâm chuối hột đón Tết" },
+      // --- Tháng 12/2026 (mã đơn ngẫu nhiên chống đoán mò tuần tự) ---
+      { id: "RCD-7K9M-2P4X", y: 2026, m: 12, d: 14, h: 9, cust: "Nguyễn Minh Tuấn", phone: "0918456789", addr: "128 Trần Phú, TP. Bảo Lộc, Lâm Đồng", pid: "rcd-50", pack: "Chai 1 lít", qty: 10, pay: "vietqr", paid: false, carrier: "GHN", track: "", ship: "awaiting_push", note: "Giao giờ hành chính, đóng thùng xốp kỹ" },
+      { id: "RCD-4H8T-9W3N", y: 2026, m: 12, d: 13, h: 15, cust: "Trần Thu Hà (Quán Ăn Phố Núi)", phone: "0987222888", addr: "45 Nguyễn Công Trứ, TP. Đà Lạt, Lâm Đồng", pid: "rcd-50", pack: "Can 30 lít", qty: 2, pay: "vietqr", paid: true, carrier: "VTP", track: "", ship: "awaiting_push", note: "Khách sỉ quen, hẹn lấy buổi sáng" },
+      { id: "RCD-6C2V-5R8Q", y: 2026, m: 12, d: 11, h: 11, cust: "Phạm Quốc Bảo", phone: "0909341228", addr: "22 Lê Hồng Phong, Quận 5, TP. Hồ Chí Minh", pid: "rcd-40", pack: "Chai 1 lít", qty: 15, pay: "cod", paid: false, carrier: "GHTK", track: "S2198.LD.49102", ship: "in_transit", note: "Gọi trước 15 phút khi giao" },
+      { id: "RCD-9M3P-4B7K", y: 2026, m: 12, d: 6, h: 16, cust: "Lê Hoàng Nam", phone: "0903777119", addr: "Thôn 3, Xã Bảo Lâm 5, Lâm Đồng", pid: "rcd-30", pack: "Can 30 lít", qty: 1, pay: "vietqr", paid: true, carrier: "GHN", track: "GHN-BL5-772910", ship: "delivered", note: "" },
+      { id: "RCD-2N5F-8D6J", y: 2026, m: 12, d: 2, h: 10, cust: "Võ Thị Kim Oanh", phone: "0934618205", addr: "78 Hùng Vương, Di Linh, Lâm Đồng", pid: "rcd-50", pack: "Chai 1 lít", qty: 12, pay: "vietqr", paid: true, carrier: "GHTK", track: "S2198.LD.44811", ship: "delivered", note: "Ngâm chuối hột đón Tết" },
 
       // --- Các tháng khác trong năm 2026 (Q1, Q2, Q3, Q4) ---
       { id: "RCD26112401", y: 2026, m: 11, d: 24, cust: "Trần Thu Hà (Quán Ăn Phố Núi)", phone: "0987222888", addr: "45 Nguyễn Công Trứ, TP. Đà Lạt, Lâm Đồng", pid: "rcd-40", pack: "Can 30 lít", qty: 2, pay: "vietqr", paid: true, carrier: "VTP", track: "VTP26881011", ship: "delivered" },
@@ -202,8 +212,8 @@
       },
       accessLogs: [
         { time: makeDate(2026, 12, 14, 8, 45), actor: "Admin 2", action: "Đăng nhập kiểm tra đơn buổi sáng" },
-        { time: makeDate(2026, 12, 13, 19, 10), actor: "Admin 1", action: "Xác nhận chuyển khoản VietQR đơn #RCD26121302" },
-        { time: makeDate(2026, 12, 11, 14, 22), actor: "Admin 1", action: "Đẩy đơn #RCD26121103 sang GHTK (S2198.LD.49102)" }
+        { time: makeDate(2026, 12, 13, 19, 10), actor: "Admin 1", action: "Xác nhận chuyển khoản VietQR đơn #RCD-4H8T-9W3N" },
+        { time: makeDate(2026, 12, 11, 14, 22), actor: "Admin 1", action: "Đẩy đơn #RCD-6C2V-5R8Q sang GHTK (S2198.LD.49102)" }
       ]
     };
   }
@@ -388,33 +398,69 @@
       return { ok: true, owner };
     },
 
-    // Exact-match private order lookup for customers (never exposes other orders or unmasked PII)
-    lookupOrderByCode(rawCode) {
+    // 2-Factor private order lookup (requires exact Order Code + matching Phone) with rate limiting
+    lookupOrderByCodeAndPhone(rawCode, rawPhone) {
+      const RATE_KEY = "rcd_lookup_rl";
+      const MAX_FAILS = 5;
+      const LOCK_MS = 60 * 1000; // 60s demo lock (10 minutes in production server)
+      let rl = { fails: 0, lockedUntil: 0 };
+      try { rl = JSON.parse(sessionStorage.getItem(RATE_KEY) || "null") || rl; } catch (e) {}
+
+      const now = Date.now();
+      if (rl.lockedUntil && now < rl.lockedUntil) {
+        const remainSec = Math.ceil((rl.lockedUntil - now) / 1000);
+        return { ok: false, locked: true, remainSec };
+      }
+      if (rl.lockedUntil && now >= rl.lockedUntil) {
+        rl = { fails: 0, lockedUntil: 0 };
+      }
+
       const code = String(rawCode || "").trim().toUpperCase().replace(/^#/, "");
-      if (!code || code.length < 6) return null;
-      const found = state.orders.find(o => o.id.toUpperCase() === code);
-      if (!found) return null;
+      const phone = String(rawPhone || "").replace(/\D/g, "");
+      const found = (code.length >= 6 && phone.length >= 9)
+        ? state.orders.find(o => o.id.toUpperCase() === code && String(o.phone || "").replace(/\D/g, "") === phone)
+        : null;
+
+      if (!found) {
+        rl.fails += 1;
+        if (rl.fails >= MAX_FAILS) {
+          rl.lockedUntil = now + LOCK_MS;
+        }
+        try { sessionStorage.setItem(RATE_KEY, JSON.stringify(rl)); } catch (e) {}
+        return {
+          ok: false,
+          locked: rl.fails >= MAX_FAILS,
+          remainSec: rl.fails >= MAX_FAILS ? Math.ceil(LOCK_MS / 1000) : 0,
+          attemptsLeft: Math.max(0, MAX_FAILS - rl.fails)
+        };
+      }
+
+      // Reset failure counter on match
+      try { sessionStorage.removeItem(RATE_KEY); } catch (e) {}
       const carrierInfo = CARRIERS[found.carrier] || CARRIERS.GHN;
       return {
-        id: found.id,
-        maskedCustomerName: maskName(found.customerName),
-        maskedPhone: maskPhone(found.phone),
-        maskedAddress: maskAddress(found.address),
-        items: found.items.map(it => ({ name: it.name, pack: it.pack, qty: it.qty, total: it.total })),
-        totalLiters: found.totalLiters,
-        subtotal: found.subtotal,
-        shippingFee: found.shippingFee,
-        total: found.total,
-        paymentMethod: found.paymentMethod,
-        paymentStatus: found.paymentStatus,
-        paidAt: found.paidAt,
-        carrierCode: carrierInfo.code,
-        carrierName: carrierInfo.name,
-        carrierColor: carrierInfo.color,
-        carrierEta: carrierInfo.eta,
-        trackingCode: found.trackingCode,
-        shippingStatus: found.shippingStatus,
-        createdAt: found.createdAt
+        ok: true,
+        order: {
+          id: found.id,
+          maskedCustomerName: maskName(found.customerName),
+          maskedPhone: maskPhone(found.phone),
+          maskedAddress: maskAddress(found.address),
+          items: found.items.map(it => ({ name: it.name, pack: it.pack, qty: it.qty, total: it.total })),
+          totalLiters: found.totalLiters,
+          subtotal: found.subtotal,
+          shippingFee: found.shippingFee,
+          total: found.total,
+          paymentMethod: found.paymentMethod,
+          paymentStatus: found.paymentStatus,
+          paidAt: found.paidAt,
+          carrierCode: carrierInfo.code,
+          carrierName: carrierInfo.name,
+          carrierColor: carrierInfo.color,
+          carrierEta: carrierInfo.eta,
+          trackingCode: found.trackingCode,
+          shippingStatus: found.shippingStatus,
+          createdAt: found.createdAt
+        }
       };
     },
 
@@ -501,12 +547,7 @@
       const subtotal = orderItems.reduce((s, it) => s + it.total, 0);
       const chosenCarrier = carrier || state.defaultCarrier || "GHN";
       const shippingFee = calcShippingFee(chosenCarrier, totalLiters);
-      const d = new Date();
-      const yy = String(d.getFullYear()).slice(-2);
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const rand = String(Math.floor(10 + Math.random() * 89));
-      const orderId = `RCD${yy}${mm}${dd}${rand}`;
+      const orderId = generateSecureOrderId();
 
       const order = {
         id: orderId,
