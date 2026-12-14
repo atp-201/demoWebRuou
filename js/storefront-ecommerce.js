@@ -1,6 +1,6 @@
 /* ==========================================================================
-   RƯỢU CÔ ĐÀO – STOREFRONT ĐẶT HÀNG, VIETQR & IN PHIẾU (js/storefront-ecommerce.js)
-   Gọn nhẹ theo đúng nhu cầu quản lý của 2 vợ chồng
+   RƯỢU CÔ ĐÀO – STOREFRONT ĐẶT HÀNG, VIETQR, TRA CỨU ĐƠN & IN PHIẾU
+   (js/storefront-ecommerce.js)
    ========================================================================== */
 (function (window, document) {
   "use strict";
@@ -30,6 +30,7 @@
   window.RCDUI = {
     showToast,
     openCartDrawer,
+    openLookupModal,
     openCheckoutModal,
     openVietQRModal,
     openReceiptModal,
@@ -49,15 +50,19 @@
       wrap.id = "hdrEcomActions";
       wrap.className = "header-ecom-actions";
       wrap.innerHTML = `
+        <button type="button" id="hdrLookupBtn" class="hdr-pill-btn" title="Tra cứu tình trạng đơn hàng bằng mã đơn">
+          🔍 <span>Tra cứu đơn</span>
+        </button>
         <button type="button" id="hdrCartBtn" class="hdr-pill-btn" title="Mở giỏ hàng">
           🛒 <span>Giỏ</span> <span id="hdrCartBadge" class="cart-badge">0</span>
         </button>
-        <a href="admin.html" class="hdr-pill-btn admin-cta" title="Đăng nhập quản lý dành riêng cho 2 vợ chồng">
-          🔐 Quản lý (2 VC)
+        <a href="admin.html" class="hdr-pill-btn admin-cta" title="Đăng nhập khu vực quản trị (Admin 1 & Admin 2)">
+          🔐 Quản trị
         </a>
       `;
       if (themeBtn) nav.insertBefore(wrap, themeBtn);
       else nav.appendChild(wrap);
+      document.getElementById("hdrLookupBtn").addEventListener("click", () => openLookupModal(""));
       document.getElementById("hdrCartBtn").addEventListener("click", openCartDrawer);
     }
 
@@ -76,6 +81,16 @@
           </div>
           <div id="rcdCartBody" class="rcd-drawer-body"></div>
           <div id="rcdCartFoot" class="rcd-drawer-foot"></div>
+        </div>
+      </div>
+
+      <div id="rcdLookupOverlay" class="rcd-overlay" aria-hidden="true">
+        <div class="rcd-modal" role="dialog" aria-modal="true" aria-label="Tra cứu đơn hàng Rượu Cô Đào">
+          <div class="rcd-modal-head">
+            <h3>🔍 Tra cứu tình trạng đơn hàng</h3>
+            <button type="button" class="rcd-close-btn" data-close-overlay="rcdLookupOverlay">&times;</button>
+          </div>
+          <div id="rcdLookupModalBody" class="rcd-modal-body"></div>
         </div>
       </div>
 
@@ -133,6 +148,151 @@
     badge.style.display = count > 0 ? "inline-flex" : "none";
   }
 
+  // ---- PRIVATE EXACT-MATCH ORDER LOOKUP RENDERER ----
+  function renderLookupResultHTML(code) {
+    const clean = String(code || "").trim();
+    if (!clean) return "";
+
+    const info = Store.lookupOrderByCode(clean);
+    if (!info) {
+      return `
+        <div class="lookup-result-box" style="border-color:#fca5a5;text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:4px">🔎</div>
+          <strong>Không tìm thấy mã đơn "${Store.escapeHTML(clean.toUpperCase())}"</strong>
+          <div class="small muted" style="margin-top:4px">Vì lý do bảo mật, hệ thống chỉ hiển thị khi bạn nhập chính xác toàn bộ mã đơn hàng của mình (ví dụ: <code>RCD26121401</code>).</div>
+        </div>
+      `;
+    }
+
+    const isPaid = info.paymentStatus === "paid";
+    const shipStep = info.shippingStatus; // awaiting_push | pushed | in_transit | delivered
+
+    const step1Class = "done";
+    const step2Class = isPaid ? "done" : (info.paymentMethod === "cod" ? "done" : "current");
+    const step3Class = shipStep === "delivered" ? "done" : (shipStep === "in_transit" || shipStep === "pushed") ? "current" : "";
+    const step4Class = shipStep === "delivered" ? "done" : "";
+
+    const shipText =
+      shipStep === "delivered" ? "Đã giao thành công"
+      : shipStep === "in_transit" ? `Shipper ${info.carrierCode} đang giao`
+      : shipStep === "pushed" ? `Đã báo ${info.carrierCode} tới lấy`
+      : "Đang đóng gói tại cơ sở";
+
+    return `
+      <div class="lookup-result-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:0.7rem;border-bottom:1px solid var(--border)">
+          <div>
+            <span class="badge badge-blue">Đơn hàng #${info.id}</span>
+            <span class="small muted" style="margin-left:6px">Đặt lúc ${Store.formatDateTime(info.createdAt)}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${isPaid
+              ? `<span class="badge badge-green">✅ Đã thanh toán</span>`
+              : info.paymentMethod === "cod"
+                ? `<span class="badge badge-amber">💵 Thanh toán khi nhận hàng (COD)</span>`
+                : `<span class="badge badge-amber">⏳ Chưa chuyển khoản</span>`}
+            <span class="badge" style="background:${info.carrierColor};color:#fff">🚚 ${info.carrierName}</span>
+          </div>
+        </div>
+
+        <div class="track-timeline">
+          <div class="track-step ${step1Class}">
+            <span class="track-step-icon">📝</span>
+            <span class="track-step-title">Đã nhận đơn</span>
+            <span>${Store.formatDateShort(info.createdAt)}</span>
+          </div>
+          <div class="track-step ${step2Class}">
+            <span class="track-step-icon">${isPaid ? "✅" : info.paymentMethod === "cod" ? "💵" : "⏳"}</span>
+            <span class="track-step-title">${isPaid ? "Đã thanh toán" : info.paymentMethod === "cod" ? "Thu hộ COD" : "Chờ chuyển khoản"}</span>
+            <span>${isPaid ? Store.formatDateShort(info.paidAt) : (info.paymentMethod === "cod" ? "Trả cho shipper" : "Quét VietQR")}</span>
+          </div>
+          <div class="track-step ${step3Class}">
+            <span class="track-step-icon">🚚</span>
+            <span class="track-step-title">${info.carrierCode} vận chuyển</span>
+            <span>${shipText}</span>
+          </div>
+          <div class="track-step ${step4Class}">
+            <span class="track-step-icon">🎉</span>
+            <span class="track-step-title">Giao thành công</span>
+            <span>${shipStep === "delivered" ? "Hoàn tất" : `Dự kiến ${info.carrierEta}`}</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.8rem;font-size:0.86rem">
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:0.75rem">
+            <div style="font-weight:800;margin-bottom:4px;color:var(--heading)">🛡️ Người nhận (đã ẩn bảo mật)</div>
+            <div>Khách hàng: <strong>${Store.escapeHTML(info.maskedCustomerName)}</strong></div>
+            <div>Điện thoại: <code>${Store.escapeHTML(info.maskedPhone)}</code></div>
+            <div>Khu vực: ${Store.escapeHTML(info.maskedAddress)}</div>
+          </div>
+          <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:0.75rem">
+            <div style="font-weight:800;margin-bottom:4px;color:var(--heading)">📦 Chi tiết &amp; Vận đơn</div>
+            ${info.items.map(it => `<div>• ${Store.escapeHTML(it.name)} (${it.pack} × ${it.qty})</div>`).join("")}
+            <div style="margin-top:4px">Mã vận đơn: ${info.trackingCode ? `<strong><code>${info.trackingCode}</code></strong>` : `<span class="muted">Sẽ có khi gửi ${info.carrierCode}</span>`}</div>
+            <div>Tổng thanh toán: <strong style="color:var(--g700)">${Store.formatVND(info.total)}</strong></div>
+          </div>
+        </div>
+
+        ${!isPaid && info.paymentMethod === "vietqr" ? `
+          <div style="margin-top:0.8rem;display:flex;justify-content:flex-end">
+            <button type="button" class="btn-xs primary" data-lookup-open-qr="${info.id}">📱 Mở mã VietQR để thanh toán đơn này</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function bindLookupWidget(rootEl, initialCode = "") {
+    if (!rootEl) return;
+    const form = rootEl.querySelector("[data-lookup-form]");
+    const input = rootEl.querySelector("[data-lookup-input]");
+    const resultEl = rootEl.querySelector("[data-lookup-result]");
+    if (!form || !input || !resultEl) return;
+
+    const doSearch = (val) => {
+      const code = (val !== undefined ? val : input.value).trim().toUpperCase();
+      input.value = code;
+      resultEl.innerHTML = renderLookupResultHTML(code);
+      resultEl.querySelectorAll("[data-lookup-open-qr]").forEach(b => {
+        b.addEventListener("click", () => {
+          closeOverlay("rcdLookupOverlay");
+          openVietQRModal(b.dataset.lookupOpenQr);
+        });
+      });
+    };
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      doSearch();
+    });
+    rootEl.querySelectorAll("[data-sample-code]").forEach(chip => {
+      chip.addEventListener("click", () => doSearch(chip.dataset.sampleCode));
+    });
+
+    if (initialCode) doSearch(initialCode);
+  }
+
+  function openLookupModal(initialCode = "") {
+    const body = document.getElementById("rcdLookupModalBody");
+    if (!body) return;
+    body.innerHTML = `
+      <p class="small muted" style="margin:0">Nhập đúng <strong>Mã đơn hàng</strong> của bạn để kiểm tra trạng thái thanh toán và hành trình shipper GHN / GHTK / Viettel Post. Thông tin cá nhân luôn được che bảo mật và hoàn toàn không xem được đơn của người khác.</p>
+      <form data-lookup-form class="lookup-form-row">
+        <input data-lookup-input class="form-control" placeholder="Nhập mã đơn hàng (VD: RCD26121401)" required>
+        <button type="submit" class="btn btn-sm">🔍 Tra cứu</button>
+      </form>
+      <div class="lookup-hints">
+        <span>Mã mẫu dùng thử:</span>
+        <button type="button" class="btn-xs" data-sample-code="RCD26121401">RCD26121401 (Chờ CK)</button>
+        <button type="button" class="btn-xs" data-sample-code="RCD26121103">RCD26121103 (GHTK đang giao)</button>
+        <button type="button" class="btn-xs" data-sample-code="RCD26120604">RCD26120604 (Đã giao)</button>
+      </div>
+      <div data-lookup-result></div>
+    `;
+    bindLookupWidget(body, initialCode);
+    openOverlay("rcdLookupOverlay");
+  }
+
   // ---- CART DRAWER ----
   function openCartDrawer() {
     renderCartDrawer();
@@ -152,7 +312,7 @@
         <div style="text-align:center;padding:2.5rem 1rem;color:var(--muted)">
           <div style="font-size:2.4rem;margin-bottom:0.4rem">🛒</div>
           <p><strong>Giỏ hàng đang trống</strong></p>
-          <p class="small" style="margin:0.4rem 0 1rem">Chọn rượu 30°, 40° hoặc 50° để đặt thử đơn hàng và xem đơn đổ về trang Quản lý của 2 vợ chồng.</p>
+          <p class="small" style="margin:0.4rem 0 1rem">Chọn rượu 30°, 40° hoặc 50° để đặt thử đơn hàng và kiểm tra trong trang Quản trị.</p>
           <a href="san-pham.html" class="btn btn-sm">Xem bảng giá</a>
         </div>
       `;
@@ -294,7 +454,7 @@
         note: fd.get("note")
       });
       if (!customItems) Store.clearCart();
-      showToast(`Đã ghi nhận đơn #${order.id}! Đơn đã đổ ngay vào trang Quản lý của 2 vợ chồng.`);
+      showToast(`Đã tạo đơn #${order.id}! Bạn có thể dùng mã này để Tra cứu đơn hàng.`);
       openVietQRModal(order.id);
     });
 
@@ -338,7 +498,7 @@
 
             <div class="vietqr-code-box">
               <div>
-                <div style="font-size:0.72rem;color:var(--muted)">Nội dung chuyển khoản:</div>
+                <div style="font-size:0.72rem;color:var(--muted)">Mã đơn hàng &amp; Nội dung chuyển khoản:</div>
                 <strong style="font-size:1rem">${order.transferCode}</strong>
               </div>
               <button type="button" class="btn-xs" id="copyTransferCodeBtn">📋 Copy</button>
@@ -347,7 +507,7 @@
             ${!isPaid ? `
               <div style="padding:0.85rem;background:#fefce8;border:1px solid #fde047;border-radius:12px;color:#713f12;font-size:0.85rem">
                 <strong>🧪 Thử nghiệm tự động báo tiền về:</strong><br>
-                Bấm nút dưới để giả lập khách vừa chuyển khoản xong → trạng thái đơn trong trang Quản lý của 2 vợ chồng sẽ tự nhảy sang <strong>✅ Đã thanh toán</strong>.
+                Bấm nút dưới để giả lập khách vừa chuyển khoản xong → trạng thái đơn tự nhảy sang <strong>✅ Đã thanh toán</strong> cả ở trang Quản trị lẫn mục Tra cứu đơn.
                 <div style="margin-top:0.65rem">
                   <button type="button" id="simPaidNowBtn" class="btn" style="width:100%;padding:0.7rem 1rem">
                     ⚡ Giả lập đã nhận chuyển khoản (${Store.formatVND(order.total)})
@@ -357,13 +517,14 @@
             ` : `
               <div style="padding:0.85rem;background:var(--success-bg);border:1px solid var(--success-border);border-radius:12px;color:var(--success-text);font-size:0.88rem">
                 <strong>🎉 Đã xác nhận thanh toán lúc ${Store.formatDateTime(order.paidAt)}!</strong><br>
-                Đơn hàng đã sẵn sàng trong mục Quản lý để 2 vợ chồng bấm đẩy sang GHN / GHTK / Viettel Post.
+                Khách có thể dùng mã <strong>${order.id}</strong> tại mục <strong>Tra cứu đơn</strong> để xem hành trình giao hàng.
               </div>
             `}
 
             <div style="display:flex;flex-wrap:wrap;gap:8px">
-              <button type="button" id="openReceiptNowBtn" class="btn-xs">🧾 Xem phiếu đơn hàng</button>
-              <a href="admin.html#orders" class="btn-xs primary">🔐 Mở trang Quản lý (2 VC) →</a>
+              <button type="button" id="trackThisOrderBtn" class="btn-xs">🔍 Tra cứu đơn này</button>
+              <button type="button" id="openReceiptNowBtn" class="btn-xs">🧾 Xem phiếu</button>
+              <a href="admin.html#orders" class="btn-xs primary">🔐 Mở Quản trị (Admin 1 &amp; 2) →</a>
             </div>
           </div>
         </div>
@@ -371,15 +532,17 @@
 
       document.getElementById("copyTransferCodeBtn")?.addEventListener("click", () => {
         navigator.clipboard?.writeText(order.transferCode).catch(() => {});
-        showToast(`Đã copy mã chuyển khoản: ${order.transferCode}`);
+        showToast(`Đã copy mã đơn: ${order.transferCode}`);
       });
-
       document.getElementById("simPaidNowBtn")?.addEventListener("click", () => {
         Store.markOrderPaid(order.id, "webhook");
         showToast(`✅ Đã tự động xác nhận thanh toán đơn #${order.id}!`);
         renderView();
       });
-
+      document.getElementById("trackThisOrderBtn")?.addEventListener("click", () => {
+        closeOverlay("rcdCheckoutOverlay");
+        openLookupModal(order.id);
+      });
       document.getElementById("openReceiptNowBtn")?.addEventListener("click", () => openReceiptModal(order.id));
     };
 
@@ -500,58 +663,45 @@
   // ---- ENHANCE STOREFRONT PAGES ----
   function enhanceHomePage() {
     const hero = document.querySelector("main > .hero");
-    if (!hero || document.getElementById("demoPillarsSection")) return;
+    if (!hero || document.getElementById("orderLookupSection")) return;
 
+    // Clean, natural customer-facing Order Lookup bar right below Hero
     const sec = document.createElement("section");
-    sec.id = "demoPillarsSection";
+    sec.id = "orderLookupSection";
     sec.className = "section";
     sec.style.paddingTop = "1.75rem";
-    sec.style.paddingBottom = "1.25rem";
+    sec.style.paddingBottom = "0.75rem";
     sec.innerHTML = `
       <div class="container">
-        <div class="section-header" style="margin-bottom:0.9rem">
-          <span class="sec-label">Bản Demo Gọn Nhẹ Cho 2 Vợ Chồng</span>
-          <h2 class="sec-title" style="margin-bottom:0.35rem">Hệ Thống Quản Lý Riêng Tư Cho Rượu Cô Đào</h2>
-          <p class="lead" style="max-width:740px;margin-bottom:0">Bỏ hết mục rườm rà — tập trung đúng 4 việc quan trọng nhất để hai vợ chồng quản lý đơn hàng, bảo mật khách, xem doanh thu và gửi hàng nhanh gọn.</p>
-        </div>
-        <div class="demo-pillars-grid">
-          <article class="pillar-card">
-            <span class="pillar-num">01 • Bảo mật 2 vợ chồng</span>
-            <h3>🔐 Khóa riêng &amp; Che SĐT khách</h3>
-            <p>Chỉ 2 tài khoản (Anh &amp; Chị Đào) mới đăng nhập được. Mặc định che SĐT/địa chỉ khách chống nhìn trộm, lưu nhật ký truy cập.</p>
-            <div class="pillar-actions">
-              <a class="btn-xs primary" href="admin.html#customers">Xem Bảo mật KH</a>
+        <div class="lookup-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.75rem">
+            <div>
+              <span class="sec-label" style="margin-bottom:0.2rem">Kiểm tra đơn đã đặt</span>
+              <h2 style="margin:0;font-size:1.35rem">🔍 Tra cứu đơn hàng của bạn</h2>
+              <p class="small muted" style="margin:0.25rem 0 0">Nhập chính xác <strong>Mã đơn hàng</strong> để xem đã thanh toán chưa và shipper GHN / GHTK / Viettel Post đang giao tới đâu (bảo mật tuyệt đối, không xem được đơn của người khác).</p>
             </div>
-          </article>
-          <article class="pillar-card">
-            <span class="pillar-num">02 • Đơn hàng &amp; Thanh toán</span>
-            <h3>📋 Biết ngay đơn nào đã trả tiền</h3>
-            <p>Khách đặt xong hiện mã VietQR, theo dõi rõ đơn Đã thanh toán hay Chưa trả / COD, xác nhận 1 chạm trên điện thoại.</p>
-            <div class="pillar-actions">
-              <button type="button" class="btn-xs primary" id="homeQuickOrderBtn">Đặt thử 1 đơn</button>
-              <a class="btn-xs" href="admin.html#orders">Xem danh sách đơn</a>
-            </div>
-          </article>
-          <article class="pillar-card">
-            <span class="pillar-num">03 • Báo cáo tự động</span>
-            <h3>📊 Thống kê Tháng, Quý, Năm</h3>
-            <p>Biểu đồ doanh thu, số đơn, số lít từng loại (30°/40°/50°), tiền đã thu vs COD và xuất file Excel đối chiếu nhanh.</p>
-            <div class="pillar-actions">
-              <a class="btn-xs primary" href="admin.html#stats">Xem Biểu đồ</a>
-            </div>
-          </article>
-          <article class="pillar-card">
-            <span class="pillar-num">04 • Tự động giao hàng</span>
-            <h3>🚚 Đẩy GHN / GHTK / Viettel Post</h3>
-            <p>Bấm 1 nút tạo mã vận đơn để shipper tự tới nhà lấy hàng, in phiếu dán thùng A6 — khỏi phải tự gọi liên hệ từng đơn.</p>
-            <div class="pillar-actions">
-              <a class="btn-xs primary" href="admin.html#shipping">Thử đẩy vận đơn</a>
-            </div>
-          </article>
+            <button type="button" id="homeQuickOrderBtn" class="btn-xs primary">🛒 Đặt mua nhanh</button>
+          </div>
+
+          <form data-lookup-form class="lookup-form-row">
+            <input data-lookup-input class="form-control" placeholder="Nhập mã đơn hàng của bạn (VD: RCD26121401)" required>
+            <button type="submit" class="btn btn-sm">🔍 Kiểm tra đơn</button>
+          </form>
+
+          <div class="lookup-hints">
+            <span>Thử nhanh với mã mẫu:</span>
+            <button type="button" class="btn-xs" data-sample-code="RCD26121401">RCD26121401 (Chờ chuyển khoản)</button>
+            <button type="button" class="btn-xs" data-sample-code="RCD26121103">RCD26121103 (GHTK đang giao)</button>
+            <button type="button" class="btn-xs" data-sample-code="RCD26120604">RCD26120604 (GHN đã giao)</button>
+          </div>
+
+          <div data-lookup-result></div>
         </div>
       </div>
     `;
     hero.insertAdjacentElement("afterend", sec);
+    bindLookupWidget(sec);
+
     document.getElementById("homeQuickOrderBtn").addEventListener("click", () => {
       if (Store.getCartSummary().count === 0) Store.addToCart("rcd-50", "Chai 1 lít", 2);
       openCheckoutModal();
@@ -623,7 +773,7 @@
         paymentMethod: "vietqr",
         note: fd.get("note")
       });
-      showToast(`🎉 Đã tạo đơn #${order.id}! Đơn đã xuất hiện trong trang Quản lý của 2 vợ chồng.`);
+      showToast(`🎉 Đã tạo đơn #${order.id}! Bạn có thể dùng mã này để Tra cứu đơn hàng.`);
       openVietQRModal(order.id);
     }, true);
   }

@@ -24,7 +24,7 @@
   let statsQuarter = 4;
 
   // Login picker state
-  let selectedLoginOwner = "chong";
+  let selectedLoginOwner = "admin1";
 
   const TAB_TITLES = {
     orders: "📋 Đơn hàng & Trạng thái Thanh toán",
@@ -66,7 +66,7 @@
           <div style="text-align:center;margin-bottom:1.1rem">
             <div style="font-size:2.4rem">🔐</div>
             <h1 style="font-size:1.55rem;margin:0.25rem 0 0.3rem">Khu Vực Quản Lý Riêng Tư</h1>
-            <p class="small muted" style="margin:0">Chỉ dành riêng cho <strong>2 vợ chồng chủ cơ sở Rượu Cô Đào</strong>. Toàn bộ đơn hàng và thông tin khách hàng đều được khóa bảo mật.</p>
+            <p class="small muted" style="margin:0">Chỉ dành riêng cho <strong>Admin 1 &amp; Admin 2</strong>. Toàn bộ đơn hàng và thông tin khách hàng đều được khóa bảo mật.</p>
           </div>
 
           <div style="font-size:0.82rem;font-weight:700;color:var(--muted)">1. Chọn tài khoản quản lý:</div>
@@ -133,7 +133,7 @@
             <span class="admin-brand-logo">🍶</span>
             <div>
               <div class="admin-brand-name">Rượu Cô Đào</div>
-              <div class="admin-brand-sub">SỔ QUẢN LÝ 2 VỢ CHỒNG</div>
+              <div class="admin-brand-sub">QUẢN LÝ • ADMIN 1 &amp; 2</div>
             </div>
           </div>
 
@@ -169,7 +169,7 @@
           <header class="admin-topbar">
             <div>
               <strong style="font-size:1.08rem;color:var(--heading)">${TAB_TITLES[currentTab]}</strong>
-              <div class="small muted">Chỉ 2 vợ chồng truy cập • Dữ liệu khách hàng được bảo vệ</div>
+              <div class="small muted">Chỉ Admin 1 &amp; Admin 2 truy cập • Dữ liệu khách hàng được bảo vệ</div>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <button type="button" id="privacyToggleBtn" class="privacy-pill ${state.privacyMasked ? "" : "revealed"}" title="Che hoặc hiện số điện thoại & địa chỉ khách hàng">
@@ -468,7 +468,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem">
           <div>
             <strong>🛡️ Bảo mật thông tin khách hàng đang ${state.privacyMasked ? "BẬT (an toàn chống nhìn trộm)" : "TẮT (đang hiện đầy đủ)"}</strong>
-            <div class="small muted">Chỉ 2 tài khoản (Anh &amp; Chị Đào) mới mở khóa được danh sách này. Khi triển khai thật, dữ liệu lưu trong CSDL mã hóa phía server, không lộ ra ngoài web.</div>
+            <div class="small muted">Chỉ 2 tài khoản (Admin 1 &amp; Admin 2) mới mở khóa được danh sách này. Khi triển khai thật, dữ liệu lưu trong CSDL mã hóa phía server, không lộ ra ngoài web.</div>
           </div>
           <button type="button" id="custPrivacyBtn" class="btn-xs primary">${state.privacyMasked ? "👁️ Hiện toàn bộ SĐT" : "🛡️ Che lại SĐT & Địa chỉ"}</button>
         </div>
@@ -477,7 +477,7 @@
       <div class="panel-card">
         <div class="panel-head">
           <h2>👥 Sổ Khách Hàng (${customers.length} khách)</h2>
-          <span class="small muted">Tự động gom nhóm từ các đơn hàng — lưu ghi chú riêng của 2 vợ chồng</span>
+          <span class="small muted">Tự động gom nhóm từ các đơn hàng — lưu ghi chú nội bộ</span>
         </div>
 
         <div class="data-table-wrap">
@@ -489,7 +489,7 @@
                 <th>Địa chỉ giao hàng</th>
                 <th>Đã mua</th>
                 <th>Tổng tiền hàng</th>
-                <th>Ghi chú riêng (2 VC)</th>
+                <th>Ghi chú nội bộ</th>
               </tr>
             </thead>
             <tbody>
@@ -528,8 +528,8 @@
 
       <div class="panel-card">
         <div class="panel-head">
-          <h3>🔒 Nhật ký truy cập &amp; thao tác của 2 vợ chồng</h3>
-          <span class="badge badge-green">Chỉ 2 tài khoản: Anh &amp; Chị Đào</span>
+          <h3>🔒 Nhật ký truy cập &amp; thao tác (Admin 1 &amp; Admin 2)</h3>
+          <span class="badge badge-green">Chỉ 2 tài khoản: Admin 1 &amp; Admin 2</span>
         </div>
         <div class="data-table-wrap">
           <table class="data-table">
@@ -814,7 +814,7 @@
         <div class="panel-head">
           <div>
             <h2>⚙️ Kết nối Đơn vị Vận chuyển (Cài 1 lần — Đỡ phải tự gọi liên hệ)</h2>
-            <div class="small muted">Khi chạy thật, 2 vợ chồng chỉ cần dán API Token của GHN / GHTK / Viettel Post vào đây. Bấm đẩy đơn là shipper tự tới lấy hàng tận nhà.</div>
+            <div class="small muted">Khi chạy thật, chỉ cần dán API Token của GHN / GHTK / Viettel Post vào đây. Bấm đẩy đơn là shipper tự tới lấy hàng tận nhà.</div>
           </div>
           <span class="badge badge-green">🟢 Đã kết nối Demo cả 3 hãng</span>
         </div>

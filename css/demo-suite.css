@@ -98,7 +98,111 @@ html, body {
   to { opacity: 1; transform: translateX(0); }
 }
 
-/* ---------- 3. STOREFRONT 4-FEATURE SUMMARY BAR ---------- */
+/* ---------- 3. ORDER LOOKUP WIDGET & TIMELINE (KHÁCH HÀNG) ---------- */
+.lookup-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+.lookup-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: stretch;
+  margin-top: 0.85rem;
+}
+.lookup-form-row input {
+  flex: 1;
+  min-width: 220px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.lookup-hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.lookup-result-box {
+  margin-top: 1.15rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--g200);
+  background: var(--cream);
+}
+.track-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.6rem;
+  margin: 1rem 0;
+  position: relative;
+}
+.track-step {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 0.7rem 0.65rem;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.track-step.done {
+  border-color: var(--g400);
+  background: var(--g50);
+  color: var(--g800);
+}
+.track-step.current {
+  border-color: #f59e0b;
+  background: #fefce8;
+  color: #92400e;
+}
+.track-step-icon {
+  font-size: 1.25rem;
+  display: block;
+  margin-bottom: 3px;
+}
+.track-step-title {
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: block;
+}
+html.dark-mode .lookup-card,
+html.dark-mode .track-step,
+body.dark-mode .lookup-card,
+body.dark-mode .track-step {
+  background: #122117;
+  border-color: #25442f;
+  color: #d4f1db;
+}
+html.dark-mode .lookup-result-box,
+body.dark-mode .lookup-result-box {
+  background: #0d1811;
+  border-color: #2c5539;
+}
+html.dark-mode .track-step.done,
+body.dark-mode .track-step.done {
+  background: #173321;
+  border-color: var(--g400);
+  color: #d4f1db;
+}
+html.dark-mode .track-step.current,
+body.dark-mode .track-step.current {
+  background: #2e240f;
+  border-color: #d97706;
+  color: #fde68a;
+}
+@media (max-width: 680px) {
+  .track-timeline { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---------- 3B. STOREFRONT 4-FEATURE SUMMARY BAR ---------- */
 .demo-pillars-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

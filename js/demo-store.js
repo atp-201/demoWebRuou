@@ -7,24 +7,24 @@
 (function (window) {
   "use strict";
 
-  const STORAGE_KEY = "rcd_family_2vc_v1";
+  const STORAGE_KEY = "rcd_admin2_v2";
 
   const OWNERS = {
-    chong: {
-      id: "chong",
-      username: "chong",
+    admin1: {
+      id: "admin1",
+      username: "admin1",
       pin: "1234",
-      name: "Anh (Chồng)",
-      roleLabel: "Đồng quản lý • Chủ cơ sở",
-      avatar: "👨"
+      name: "Admin 1",
+      roleLabel: "Quản trị viên • Đồng quản lý",
+      avatar: "👤"
     },
-    vo: {
-      id: "vo",
-      username: "vo",
+    admin2: {
+      id: "admin2",
+      username: "admin2",
       pin: "1234",
-      name: "Chị Đào (Vợ)",
-      roleLabel: "Đồng quản lý • Chủ cơ sở",
-      avatar: "👩"
+      name: "Admin 2",
+      roleLabel: "Quản trị viên • Đồng quản lý",
+      avatar: "👤"
     }
   };
 
@@ -201,9 +201,9 @@
         "0918456789": "Khách quen ở Bảo Lộc, thích đóng thùng xốp kỹ."
       },
       accessLogs: [
-        { time: makeDate(2026, 12, 14, 8, 45), actor: "Chị Đào (Vợ)", action: "Đăng nhập kiểm tra đơn buổi sáng" },
-        { time: makeDate(2026, 12, 13, 19, 10), actor: "Anh (Chồng)", action: "Xác nhận chuyển khoản VietQR đơn #RCD26121302" },
-        { time: makeDate(2026, 12, 11, 14, 22), actor: "Anh (Chồng)", action: "Đẩy đơn #RCD26121103 sang GHTK (S2198.LD.49102)" }
+        { time: makeDate(2026, 12, 14, 8, 45), actor: "Admin 2", action: "Đăng nhập kiểm tra đơn buổi sáng" },
+        { time: makeDate(2026, 12, 13, 19, 10), actor: "Admin 1", action: "Xác nhận chuyển khoản VietQR đơn #RCD26121302" },
+        { time: makeDate(2026, 12, 11, 14, 22), actor: "Admin 1", action: "Đẩy đơn #RCD26121103 sang GHTK (S2198.LD.49102)" }
       ]
     };
   }
@@ -265,6 +265,13 @@
     const clean = String(phone || "").replace(/\s+/g, "");
     if (clean.length < 7) return "***";
     return clean.slice(0, 4) + " *** " + clean.slice(-3);
+  }
+
+  function maskName(name) {
+    const parts = String(name || "").trim().split(/\s+/);
+    if (parts.length <= 1) return "***";
+    if (parts.length === 2) return parts[0] + " ***";
+    return parts[0] + " *** " + parts[parts.length - 1];
   }
 
   function maskAddress(addr) {
@@ -346,6 +353,7 @@
     formatDateTime,
     formatDateShort,
     maskPhone,
+    maskName,
     maskAddress,
     calcShippingFee,
     getVietQRUrl,
@@ -370,7 +378,7 @@
     loginOwner(username, pin) {
       const key = String(username || "").trim().toLowerCase();
       const owner = OWNERS[key];
-      if (!owner) return { ok: false, message: "Tài khoản không hợp lệ. Chỉ chấp nhận tài khoản của Anh (chong) hoặc Chị Đào (vo)." };
+      if (!owner) return { ok: false, message: "Tài khoản không hợp lệ. Chỉ chấp nhận Admin 1 (admin1) hoặc Admin 2 (admin2)." };
       if (String(pin || "").trim() !== owner.pin) {
         return { ok: false, message: "Mã PIN chưa đúng (mã PIN demo là 1234)." };
       }
@@ -378,6 +386,36 @@
       logAccess("Đăng nhập vào hệ thống quản lý");
       saveState();
       return { ok: true, owner };
+    },
+
+    // Exact-match private order lookup for customers (never exposes other orders or unmasked PII)
+    lookupOrderByCode(rawCode) {
+      const code = String(rawCode || "").trim().toUpperCase().replace(/^#/, "");
+      if (!code || code.length < 6) return null;
+      const found = state.orders.find(o => o.id.toUpperCase() === code);
+      if (!found) return null;
+      const carrierInfo = CARRIERS[found.carrier] || CARRIERS.GHN;
+      return {
+        id: found.id,
+        maskedCustomerName: maskName(found.customerName),
+        maskedPhone: maskPhone(found.phone),
+        maskedAddress: maskAddress(found.address),
+        items: found.items.map(it => ({ name: it.name, pack: it.pack, qty: it.qty, total: it.total })),
+        totalLiters: found.totalLiters,
+        subtotal: found.subtotal,
+        shippingFee: found.shippingFee,
+        total: found.total,
+        paymentMethod: found.paymentMethod,
+        paymentStatus: found.paymentStatus,
+        paidAt: found.paidAt,
+        carrierCode: carrierInfo.code,
+        carrierName: carrierInfo.name,
+        carrierColor: carrierInfo.color,
+        carrierEta: carrierInfo.eta,
+        trackingCode: found.trackingCode,
+        shippingStatus: found.shippingStatus,
+        createdAt: found.createdAt
+      };
     },
 
     logoutOwner() {
