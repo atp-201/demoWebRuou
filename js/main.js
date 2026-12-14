@@ -30,12 +30,12 @@ function renderCommonUI() {
         const headerHTML = `
           <header class="site-header" id="header">
             <div class="container">
-              <a href="index.html" class="brand">
+              <a href="shop.html" class="brand">
                 <span class="brand-top">Rượu</span>
                 <span class="brand-strong">Cô Đào</span>
               </a>
               <nav class="nav" aria-label="Điều hướng chính">
-                <a href="index.html">Trang chủ</a>
+                <a href="shop.html">Trang chủ</a>
                 <a href="gioi-thieu.html">Giới thiệu</a>
                 <a href="san-pham.html">Sản phẩm</a>
                 <a href="cam-nang.html">Cẩm nang</a>
@@ -93,7 +93,7 @@ function renderCommonUI() {
 // ==========================================
 function initNavActiveState() {
     let currentFile = window.location.pathname.split("/").pop();
-    if (!currentFile || currentFile === "") currentFile = "index.html";
+    if (!currentFile || currentFile === "") currentFile = "shop.html";
 
     document.querySelectorAll(".nav a").forEach(link => {
         if (link.getAttribute("href") === currentFile) {

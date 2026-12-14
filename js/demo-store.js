@@ -683,5 +683,15 @@
     }
   };
 
+  // Live cross-tab sync: placing an order in the Customer tab updates the Admin tab immediately
+  window.addEventListener("storage", function (e) {
+    if (e.key === STORAGE_KEY) {
+      state = loadState();
+      listeners.forEach(fn => {
+        try { fn(state); } catch (err) { console.error(err); }
+      });
+    }
+  });
+
   window.RCDStore = RCDStore;
 })(window);

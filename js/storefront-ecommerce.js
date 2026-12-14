@@ -56,9 +56,6 @@
         <button type="button" id="hdrCartBtn" class="hdr-pill-btn" title="Mở giỏ hàng">
           🛒 <span>Giỏ</span> <span id="hdrCartBadge" class="cart-badge">0</span>
         </button>
-        <a href="admin.html" class="hdr-pill-btn admin-cta" title="Đăng nhập khu vực quản trị (Admin 1 & Admin 2)">
-          🔐 Quản trị
-        </a>
       `;
       if (themeBtn) nav.insertBefore(wrap, themeBtn);
       else nav.appendChild(wrap);
@@ -537,9 +534,8 @@
             `}
 
             <div style="display:flex;flex-wrap:wrap;gap:8px">
-              <button type="button" id="trackThisOrderBtn" class="btn-xs">🔍 Tra cứu đơn này</button>
-              <button type="button" id="openReceiptNowBtn" class="btn-xs">🧾 Xem phiếu</button>
-              <a href="admin.html#orders" class="btn-xs primary">🔐 Mở Quản trị (Admin 1 &amp; 2) →</a>
+              <button type="button" id="trackThisOrderBtn" class="btn-xs primary">🔍 Tra cứu đơn này</button>
+              <button type="button" id="openReceiptNowBtn" class="btn-xs">🧾 Xem phiếu đơn hàng</button>
             </div>
           </div>
         </div>

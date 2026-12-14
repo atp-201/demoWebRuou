@@ -90,7 +90,7 @@
           </form>
 
           <div style="margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
-            <a href="index.html" style="color:var(--g700);font-weight:700">← Về trang bán hàng</a>
+            <a href="index.html" style="color:var(--g700);font-weight:700">← Chọn màn hình (Khách / Admin)</a>
             <span class="muted">🛡️ Bảo vệ dữ liệu khách</span>
           </div>
         </div>
@@ -159,7 +159,8 @@
           </button>
 
           <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(212,241,219,0.14);display:flex;flex-direction:column;gap:4px">
-            <a href="index.html" class="admin-nav-btn" style="text-decoration:none">🏪 Xem trang bán hàng</a>
+            <a href="index.html" class="admin-nav-btn" style="text-decoration:none">⇄ Chọn màn hình (Khách / Admin)</a>
+            <a href="shop.html" target="_blank" rel="noopener" class="admin-nav-btn" style="text-decoration:none">🛒 Mở màn hình Khách (tab mới)</a>
             <button type="button" id="admLockBtn" class="admin-nav-btn" style="color:#fde047">🔒 Khóa màn hình / Đổi người</button>
             <button type="button" id="admResetBtn" class="admin-nav-btn" style="color:#fca5a5;font-size:0.82rem">↺ Đặt lại dữ liệu mẫu</button>
           </div>

@@ -3,190 +3,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rượu Cô Đào – Rượu gạo truyền thống nguyên chất tại Bảo Lâm 5, Lâm Đồng</title>
-  <meta name="description" content="Rượu Cô Đào tại xã Bảo Lâm 5, tỉnh Lâm Đồng – rượu gạo truyền thống nguyên chất, nấu thủ công gia truyền. Các loại 30 độ, 40 độ, 50 độ (chai 1 lít &amp; can 30 lít) giá chỉ từ 20.000 VND/lít.">
-  <meta name="keywords" content="rượu cô đào, ruou co dao, rượu gạo bảo lâm, rượu gạo lâm đồng, rượu quê xã bảo lâm 5, rượu 30 độ, rượu 40 độ, rượu 50 độ">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://atp-201.github.io/ruou-co-dao/">
+  <title>Rượu Cô Đào – Chọn Màn Hình Khách Hàng hoặc Admin</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-
-  <meta property="og:site_name" content="Rượu Cô Đào">
-  <meta property="og:locale" content="vi_VN">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Rượu Cô Đào – Rượu gạo truyền thống tại Bảo Lâm 5, Lâm Đồng">
-  <meta property="og:description" content="Nấu thủ công theo phương pháp gia truyền tại xã Bảo Lâm 5, tỉnh Lâm Đồng. Hương vị đậm đà, nguyên chất 100%. Có các loại 30°, 40°, 50° (chai 1L &amp; can 30L).">
-  <meta property="og:image" content="https://atp-201.github.io/ruou-co-dao/assets/ruou-co-dao.jpg">
-  <meta property="og:url" content="https://atp-201.github.io/ruou-co-dao/">
-  <meta name="twitter:card" content="summary_large_image">
-
   <script>if(localStorage.getItem('dark-theme')==='enabled')document.documentElement.classList.add('dark-mode');</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@400;600;700;800&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/demo-suite.css">
+  <style>
+    .portal-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2.5rem 0;
+    }
+    .portal-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .portal-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 2rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+    }
+    .portal-card.customer {
+      border-color: var(--g400);
+    }
+    .portal-card.admin {
+      background: linear-gradient(155deg, #102a18 0%, #173d23 100%);
+      border-color: #2c6e40;
+      color: #e2f3e6;
+    }
+    .portal-card.admin h2,
+    .portal-card.admin strong {
+      color: #ffffff;
+    }
+    .portal-card.admin .portal-desc,
+    .portal-card.admin li {
+      color: #c5e8ce;
+    }
+    .portal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 0.9rem;
+    }
+    .portal-tag.cust {
+      background: var(--g100);
+      color: var(--g800);
+    }
+    .portal-tag.adm {
+      background: rgba(253, 224, 71, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+    }
+    .portal-icon {
+      font-size: 2.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .portal-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .portal-desc {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 1.1rem;
+    }
+    .portal-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1.6rem;
+      font-size: 0.9rem;
+      flex: 1;
+    }
+    .portal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .portal-actions .btn {
+      flex: 1;
+      text-align: center;
+      min-width: 170px;
+    }
+    .portal-btn-admin {
+      background: #fde047;
+      color: #102a18;
+      border: none;
+      font-weight: 800;
+    }
+    .portal-btn-admin:hover {
+      background: #facc15;
+      color: #102a18;
+    }
+    .portal-btn-ghost {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .portal-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .portal-tip {
+      max-width: 980px;
+      margin: 1.5rem auto 0;
+      padding: 0.95rem 1.25rem;
+      border-radius: 14px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    html.dark-mode .portal-card.customer,
+    html.dark-mode .portal-tip,
+    body.dark-mode .portal-card.customer,
+    body.dark-mode .portal-tip {
+      background: #122117;
+      border-color: #2c5539;
+    }
+    @media (max-width: 820px) {
+      .portal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-
-  <main>
-    <section class="hero section">
-      <div class="container">
-        <div class="hero-text">
-          <span class="hero-badge">Nấu thủ công gia truyền</span>
-          <h1>Rượu <em>Cô Đào</em></h1>
-          <p class="lead">Rượu gạo truyền thống nguyên chất nấu thủ công tại <strong>xã Bảo Lâm 5, tỉnh Lâm Đồng</strong> — hương thơm êm dịu, giữ trọn vị quê thuần khiết.</p>
-          <div class="hero-buttons">
-            <a class="btn" href="san-pham.html">Xem sản phẩm</a>
-            <a class="btn btn-outline" href="lien-he.html">Liên hệ đặt hàng</a>
-          </div>
-        </div>
-        <div class="hero-image">
-          <picture>
-            <source srcset="assets/ruou-co-dao.webp" type="image/webp">
-            <img src="assets/ruou-co-dao.jpg" alt="Chai rượu gạo truyền thống Rượu Cô Đào" width="864" height="1184" fetchpriority="high" decoding="async">
-          </picture>
-        </div>
+  <div class="portal-wrap">
+    <div class="container">
+      <div class="portal-head">
+        <span class="sec-label">Rượu Cô Đào • Demo Tách Biệt 2 Màn Hình</span>
+        <h1>Chọn Màn Hình Bạn Muốn Xem</h1>
+        <p class="lead" style="margin:0 auto">Hai màn hình được <strong>tách riêng hoàn toàn</strong> để bạn dễ phân biệt: bên <strong>Khách hàng</strong> sạch sẽ không hề có nút quản trị, còn bên <strong>Admin</strong> được khóa bảo mật riêng.</p>
       </div>
-    </section>
 
-    <section class="section intro">
-      <div class="container">
-        <div class="section-header">
-          <span class="sec-label">Giá trị cốt lõi</span>
-          <h2 class="sec-title">Về Rượu Cô Đào</h2>
-          <p class="lead">Rượu Cô Đào được ủ men tự nhiên và chưng cất thủ công theo phương pháp gia truyền, chú trọng từng mẻ nấu để đảm bảo độ trong, êm và an toàn.</p>
-        </div>
-        <div class="grid three">
-          <div class="card">
-            <span class="card-icon" aria-hidden="true">🌾</span>
-            <h3>Nguyên liệu chọn lọc</h3>
-            <p>Gạo ngon, men truyền thống và nguồn nước được tuyển chọn kỹ cho từng mẻ ủ.</p>
+      <div class="portal-grid">
+        <!-- MÀN HÌNH 1: KHÁCH HÀNG -->
+        <section class="portal-card customer">
+          <span class="portal-tag cust">🛒 Màn hình 01 • Công khai</span>
+          <div class="portal-icon">🍶</div>
+          <h2>Giao diện Khách hàng</h2>
+          <p class="portal-desc">Đúng 100% những gì người mua hàng nhìn thấy khi vào website Rượu Cô Đào — <strong>không có bất kỳ nút Admin nào</strong>.</p>
+          <ul class="portal-list">
+            <li>✅ Giữ nguyên giao diện Rượu Cô Đào (30°, 40°, 50°, Cẩm nang ngâm rượu)</li>
+            <li>✅ Đặt hàng nhanh qua Giỏ hàng hoặc Form, <strong>không bắt tạo tài khoản</strong></li>
+            <li>✅ Hiện mã <strong>VietQR</strong> điền sẵn đúng số tiền &amp; mã đơn ngẫu nhiên</li>
+            <li>✅ <strong>Tra cứu đơn hàng bảo mật 2 lớp</strong> (Mã đơn + SĐT, khóa sau 5 lần sai)</li>
+          </ul>
+          <div class="portal-actions">
+            <a href="shop.html" class="btn">🛒 Mở màn hình Khách hàng</a>
+            <a href="shop.html" target="_blank" rel="noopener" class="btn btn-outline">↗ Mở tab mới</a>
           </div>
-          <div class="card">
-            <span class="card-icon" aria-hidden="true">🔥</span>
-            <h3>Quy trình thủ công</h3>
-            <p>Ủ lên men tự nhiên và chưng cất chậm bằng phương pháp gia truyền để giữ trọn hương thơm.</p>
+        </section>
+
+        <!-- MÀN HÌNH 2: ADMIN -->
+        <section class="portal-card admin">
+          <span class="portal-tag adm">🔐 Màn hình 02 • Riêng tư</span>
+          <div class="portal-icon">🛡️</div>
+          <h2>Giao diện Quản trị (Admin)</h2>
+          <p class="portal-desc">Đường link riêng chỉ dành cho <strong>Admin 1 &amp; Admin 2</strong>. Khách bên ngoài không thấy link và bị chặn ở màn hình khóa.</p>
+          <ul class="portal-list">
+            <li>🔐 Khóa đăng nhập <strong>Admin 1</strong> (<code>admin1</code>) &amp; <strong>Admin 2</strong> (<code>admin2</code>) — PIN demo: <strong>1234</strong></li>
+            <li>🙈 Mặc định <strong>che SĐT &amp; địa chỉ khách</strong> chống nhìn trộm + Nhật ký truy cập</li>
+            <li>📋 Quản lý đơn hàng, biết ngay đơn nào <strong>Đã thanh toán / Chưa trả</strong></li>
+            <li>📊 Thống kê doanh thu &amp; số lít theo <strong>Tháng / Quý / Năm</strong> + Xuất Excel</li>
+            <li>🚚 Đẩy đơn tự động sang <strong>GHN / GHTK / Viettel Post</strong> &amp; In phiếu A6</li>
+          </ul>
+          <div class="portal-actions">
+            <a href="admin.html" class="btn portal-btn-admin">🔐 Mở màn hình Admin</a>
+            <a href="admin.html" target="_blank" rel="noopener" class="btn portal-btn-ghost">↗ Mở tab mới</a>
           </div>
-          <div class="card">
-            <span class="card-icon" aria-hidden="true">✅</span>
-            <h3>Cam kết chất lượng</h3>
-            <p>100% nguyên chất, không pha cồn công nghiệp, không hương liệu hay phụ gia tạo mùi.</p>
-          </div>
-        </div>
+        </section>
       </div>
-    </section>
 
-    <section class="section products">
-      <div class="container">
-        <div class="section-header">
-          <span class="sec-label">Danh mục chính</span>
-          <h2 class="sec-title">Sản phẩm nổi bật</h2>
-          <p class="lead">Tất cả các dòng rượu đều có sẵn theo 2 quy cách: <strong>chai 1 lít</strong> và <strong>can 30 lít</strong>.</p>
-        </div>
-        <div class="grid three">
-          <article class="product-card">
-            <div class="product-card-media">
-              <picture>
-                <source srcset="assets/ruou-co-dao-30-do.webp" type="image/webp">
-                <img src="assets/ruou-co-dao-30-do.jpg" alt="Rượu Cô Đào 30 độ" width="864" height="1184" loading="lazy" decoding="async">
-              </picture>
-              <span class="label">30°</span>
-            </div>
-            <div class="product-card-body">
-              <h3>Rượu 30°</h3>
-              <p class="small">Hương nhẹ, êm dịu, dễ uống — phù hợp dùng trong bữa cơm gia đình và tiếp khách.</p>
-              <div class="product-card-footer">
-                <span class="product-card-price">20.000đ / lít</span>
-                <a class="btn btn-sm" href="san-pham.html?product=30#order-form-section">Đặt mua →</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-card-media">
-              <picture>
-                <source srcset="assets/ruou-co-dao-40-do.webp" type="image/webp">
-                <img src="assets/ruou-co-dao-40-do.jpg" alt="Rượu Cô Đào 40 độ" width="864" height="1184" loading="lazy" decoding="async">
-              </picture>
-              <span class="label">40°</span>
-            </div>
-            <div class="product-card-body">
-              <h3>Rượu 40°</h3>
-              <p class="small">Đậm vị vừa phải — rất phù hợp nấu ăn, khử mùi tanh hải sản và chế biến món ngon.</p>
-              <div class="product-card-footer">
-                <span class="product-card-price">25.000đ / lít</span>
-                <a class="btn btn-sm" href="san-pham.html?product=40#order-form-section">Đặt mua →</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="product-card">
-            <div class="product-card-media">
-              <picture>
-                <source srcset="assets/ruou-co-dao-50-do.webp" type="image/webp">
-                <img src="assets/ruou-co-dao-50-do.jpg" alt="Rượu Cô Đào 50 độ" width="864" height="1184" loading="lazy" decoding="async">
-              </picture>
-              <span class="label">50°</span>
-            </div>
-            <div class="product-card-body">
-              <h3>Rượu 50°</h3>
-              <p class="small">Nồng độ cao, tinh khiết — chuyên dùng ngâm thảo mộc, trái cây và dược liệu quý.</p>
-              <div class="product-card-footer">
-                <span class="product-card-price">30.000đ / lít</span>
-                <a class="btn btn-sm" href="san-pham.html?product=50#order-form-section">Đặt mua →</a>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <div class="cta-banner">
-          <span class="sec-label">Kinh nghiệm hữu ích</span>
-          <h2>Cẩm nang chọn độ rượu &amp; tỷ lệ ngâm chuẩn</h2>
-          <p>Chưa biết 1kg chuối hột, táo mèo hay đinh lăng cần mấy lít rượu 40° – 50°? Dùng ngay bảng tra cứu và máy tính tỷ lệ ngâm miễn phí.</p>
-          <div class="hero-buttons">
-            <a class="btn" href="cam-nang.html">📖 Xem cẩm nang &amp; tính tỷ lệ ngâm</a>
-          </div>
-        </div>
+      <div class="portal-tip">
+        <span>💡 <strong>Mẹo test song song cực dễ:</strong> Mở mỗi màn hình ở 1 tab riêng — đặt thử 1 đơn ở tab <strong>Khách hàng</strong>, chuyển sang tab <strong>Admin</strong> sẽ thấy đơn mới hiện lên tức thì!</span>
+        <button type="button" id="portalThemeBtn" class="btn-xs">🌙 Đổi Sáng / Tối</button>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <script src="js/main.js" defer></script>
-  <script src="js/demo-store.js" defer></script>
-  <script src="js/storefront-ecommerce.js" defer></script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Rượu Cô Đào",
-    "description": "Cơ sở nấu rượu gạo truyền thống nguyên chất tại xã Bảo Lâm 5, tỉnh Lâm Đồng với các mức nồng độ 30 độ, 40 độ và 50 độ (chai 1 lít và can 30 lít).",
-    "image": "https://atp-201.github.io/ruou-co-dao/assets/ruou-co-dao.jpg",
-    "url": "https://atp-201.github.io/ruou-co-dao/",
-    "telephone": "+84395193922",
-    "priceRange": "20.000 VND - 30.000 VND",
-    "areaServed": [
-      "Xã Bảo Lâm 5",
-      "Tỉnh Lâm Đồng"
-    ],
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 11.735306,
-      "longitude": 107.645083
-    },
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Xã Bảo Lâm 5",
-      "addressLocality": "Xã Bảo Lâm 5",
-      "addressRegion": "Lâm Đồng",
-      "addressCountry": "VN"
-    },
-    "sameAs": [
-      "https://zalo.me/0395193922",
-      "https://www.facebook.com/profile.php?id=61586723451492",
-      "https://www.tiktok.com/@music.atp"
-    ]
-  }
+  <script>
+    (function () {
+      const btn = document.getElementById("portalThemeBtn");
+      const sync = (isDark) => {
+        document.documentElement.classList.toggle("dark-mode", isDark);
+        document.body.classList.toggle("dark-mode", isDark);
+        btn.textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
+      };
+      sync(localStorage.getItem("dark-theme") === "enabled");
+      btn.addEventListener("click", () => {
+        const next = !document.documentElement.classList.contains("dark-mode");
+        localStorage.setItem("dark-theme", next ? "enabled" : "disabled");
+        sync(next);
+      });
+    })();
   </script>
 </body>
 </html>
